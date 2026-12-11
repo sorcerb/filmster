@@ -27,7 +27,7 @@ interface PlayTileProps {
 const PlayTile = ({ title, progress, onPlay }: PlayTileProps) => (
     <button
         onClick={onPlay}
-        className="group w-full h-24 flex flex-col text-left bg-neutral-900/60 border border-white/10 backdrop-blur-md hover:bg-neutral-700/80 hover:border-white/25 rounded-lg overflow-hidden transition-colors"
+        className="group w-full h-24 flex flex-col items-stretch text-left bg-neutral-900/60 border border-white/10 backdrop-blur-md hover:bg-neutral-700/80 hover:border-white/25 rounded-lg overflow-hidden transition-colors"
     >
         <div className="flex-1 px-6 flex justify-center items-center gap-3">
             <Play className="h-7 w-7 shrink-0 text-neutral-300 group-hover:text-white transition-colors" />

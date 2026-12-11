@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MpcWatchEntry } from '../stores/MpcHistoryService';
 import { WatchProgress } from '../models/WatchProgressModel';
 import { PlayerType } from '../models/PlayerType';
+import { indexProgressByPath, progressPathKey } from '../../shared/watchProgressPaths';
 
 export interface FileProgress {
     positionSeconds: number;
@@ -27,6 +28,7 @@ export const useWatchProgress = (refreshInterval: number) => {
     const [playerType, setPlayerType] = useState<PlayerType>('external');
     const [mpcHistory, setMpcHistory] = useState<Record<string, MpcWatchEntry>>({});
     const [internalProgress, setInternalProgress] = useState<Record<string, WatchProgress>>({});
+    const internalByPath = useMemo(() => indexProgressByPath(internalProgress), [internalProgress]);
 
     const load = useCallback(async () => {
         const type = await window.electron.getPlayerType();
@@ -49,7 +51,7 @@ export const useWatchProgress = (refreshInterval: number) => {
 
     const getProgress = useCallback((filePath: string): FileProgress | null => {
         if (playerType === 'internal') {
-            const progress = internalProgress[filePath];
+            const progress = internalByPath.get(progressPathKey(filePath));
             if (!progress) return null;
             const position = Math.floor(progress.lastPosition);
             return {
@@ -71,7 +73,7 @@ export const useWatchProgress = (refreshInterval: number) => {
             }
         }
         return null;
-    }, [playerType, internalProgress, mpcHistory]);
+    }, [playerType, internalByPath, mpcHistory]);
 
     const play = useCallback(async (file: { id: string; fullPath: string }, useOtherPlayer = false) => {
         const internal = (playerType === 'internal') !== useOtherPlayer;

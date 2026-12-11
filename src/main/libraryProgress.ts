@@ -4,11 +4,12 @@ import { readMpcHistory } from '../renderer/stores/MpcHistoryService';
 import { getCachedDuration } from '../renderer/stores/DurationCacheStore';
 import { LibraryFileProgress } from '../renderer/models/WatchProgressModel';
 import { PlayerType } from '../renderer/models/PlayerType';
+import { indexProgressByPath, progressPathKey } from '../shared/watchProgressPaths';
 
 const getFileName = (filePath: string) => filePath.split('\\').pop()?.toLowerCase() || '';
 
 export const getLibraryProgress = async (player?: PlayerType): Promise<Record<string, LibraryFileProgress>> => {
-    const internal = player === 'external' ? {} : getAllWatchProgress();
+    const internal = indexProgressByPath(player === 'external' ? {} : getAllWatchProgress());
     // MPC history paths may differ (mapped drive vs UNC), so match by file name
     const mpcHistory = player === 'internal' ? {} : await readMpcHistory();
     const mpcByName = new Map(Object.values(mpcHistory).map(entry => [getFileName(entry.filename), entry]));
@@ -17,7 +18,7 @@ export const getLibraryProgress = async (player?: PlayerType): Promise<Record<st
     for (const file of getAllMediaFiles()) {
         const candidates: LibraryFileProgress[] = [];
 
-        const watched = internal[file.fullPath];
+        const watched = internal.get(progressPathKey(file.fullPath));
         if (watched?.lastWatched) {
             candidates.push({
                 position: watched.lastPosition,
